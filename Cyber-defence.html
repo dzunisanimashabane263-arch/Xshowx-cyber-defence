@@ -1,0 +1,359 @@
+k<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XSHOWX Cyber Defense</title>
+<style>
+:root {
+  --bg: #0b1018; --card: #131a26; --border: #1f2a3a;
+  --text: #e6eef5; --muted: #8a95a6; --accent: #00d4ff;
+  --success: #00ff88; --warning: #ffb020; --danger: #ff4757;
+  --glow: 0 0 20px rgba(0,212,255,0.3);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+body {
+  background: radial-gradient(1200px 600px at 50% -10%, #1a2332 0%, var(--bg) 60%);
+  color: var(--text); min-height: 100vh;
+}
+
+.container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+}
+
+.logo { font-size: 24px; font-weight: 700; letter-spacing: 1px; }
+.logo span { color: var(--accent); }
+.logo b { color: var(--success); font-weight: 400; }
+
+.status-badge {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; background: rgba(0,255,136,0.1);
+  border: 1px solid rgba(0,255,136,0.3); border-radius: 20px; font-size: 14px;
+}
+
+.dot {
+  width: 8px; height: 8px; background: var(--success);
+  border-radius: 50%; box-shadow: 0 0 12px var(--success);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+.card {
+  background: rgba(19,26,38,0.8);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--glow);
+}
+
+.card h3 {
+  color: var(--accent); font-size: 16px;
+  margin-bottom: 16px; font-weight: 600;
+}
+
+.map {
+  position: relative; width: 100%; height: 280px;
+  background: #0a0f18; border-radius: 10px; overflow: hidden;
+}
+
+.node {
+  position: absolute; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--success);
+  box-shadow: 0 0 15px var(--success); transition: all 0.3s ease;
+}
+
+.node.attacked {
+  background: var(--danger); box-shadow: 0 0 20px var(--danger);
+  animation: blink 0.5s 3;
+}
+@keyframes blink { 50%{opacity:0.2} }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+
+.btn {
+  padding: 10px 16px; border: 1px solid var(--border);
+  background: rgba(31,42,58,0.6); color: var(--text);
+  border-radius: 8px; cursor: pointer; font-size: 14px;
+  transition: all 0.2s;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  background: rgba(0,212,255,0.15);
+  box-shadow: 0 0 15px rgba(0,212,255,0.2);
+}
+
+.btn.danger:hover { border-color: var(--danger); background: rgba(255,71,87,0.15); }
+.btn.success:hover { border-color: var(--success); background: rgba(0,255,136,0.15); }
+
+.input-group {
+  display: flex; gap: 8px; width: 100%;
+}
+
+.input-group input {
+  flex: 1; padding: 10px 14px;
+  background: rgba(31,42,58,0.6);
+  border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text);
+  font-size: 14px;
+}
+
+.input-group input:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 10px rgba(0,212,255,0.2);
+}
+
+.stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; margin-bottom: 16px;
+}
+
+.stat {
+  padding: 14px; background: rgba(0,212,255,0.08);
+  border-radius: 10px; text-align: center;
+}
+
+.stat-value { font-size: 28px; font-weight: 700; color: var(--accent); }
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+.result-box {
+  padding: 14px; background: rgba(31,42,58,0.6);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px; min-height: 80px;
+  font-size: 14px; line-height: 1.6; white-space: pre-line;
+}
+
+.result-box.success { border-color: var(--success); }
+.result-box.danger { border-color: var(--danger); }
+.result-box.warn { border-color: var(--warning); }
+
+.log {
+  height: 200px; overflow-y: auto;
+  font-size: 13px; font-family: 'Consolas', monospace;
+}
+
+.log-entry {
+  padding: 8px 10px; margin-bottom: 6px;
+  border-left: 3px solid var(--border);
+  background: rgba(31,42,58,0.4); border-radius: 6px;
+}
+
+.log-entry.info { border-color: var(--accent); }
+.log-entry.warn { border-color: var(--warning); }
+.log-entry.danger { border-color: var(--danger); }
+.log-entry.success { border-color: var(--success); }
+
+.threat-meter {
+  height: 8px; background: var(--border);
+  border-radius: 4px; overflow: hidden; margin-top: 10px;
+}
+
+.threat-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+  transition: width 0.8s ease;
+}
+
+@media (max-width: 900px) {
+ .grid { grid-template-columns: 1fr; }
+ .map { height: 220px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">XSHOWX <span>Cyber</span><b>Defense</b></div>
+    <div class="status-badge">
+      <div class="dot"></div>
+      <span>System Online</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Network Operations</h3>
+      <div class="controls">
+        <button class="btn" onclick="runScan()">Run Network Scan</button>
+        <button class="btn" onclick="mitigateDDoS()">Mitigate DDoS</button>
+        <button class="btn success" onclick="runDiagnostics()">System Diagnostics</button>
+      </div>
+
+      <h3>Manual IP Block</h3>
+      <div class="input-group">
+        <input type="text" id="ipInput" placeholder="Enter IP address, e.g. 192.168.1.45" />
+        <button class="btn danger" onclick="blockIPManual()">Block IP</button>
+      </div>
+
+      <h3 style="margin-top:20px;">Operation Result</h3>
+      <div class="result-box" id="resultBox">
+Ready. Use controls above to execute security operations.
+      </div>
+
+      <div class="map" id="map" style="margin-top:16px;"></div>
+      <div class="threat-meter">
+        <div class="threat-fill" id="threatFill"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Threat Intelligence</h3>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value" id="blocked">0</div>
+          <div class="stat-label">Blocked Today</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="active">0</div>
+          <div class="stat-label">Active Threats</div>
+        </div>
+      </div>
+      <h3>Live Security Log</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const map = document.getElementById('map');
+const log = document.getElementById('log');
+const resultBox = document.getElementById('resultBox');
+const ipInput = document.getElementById('ipInput');
+const nodes = [];
+
+let blocked = 0;
+let activeThreats = 0;
+
+// Build network map
+for(let i=0; i<16; i++){
+  const node = document.createElement('div');
+  node.className = 'node';
+  node.style.left = Math.random()*92 + '%';
+  node.style.top = Math.random()*85 + '%';
+  map.appendChild(node);
+  nodes.push(node);
+}
+
+// IP validation regex
+const ipRegex = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+
+function blockIPManual(){
+  const ip = ipInput.value.trim();
+
+  if(!ip){
+    showResult("ERROR: No IP address entered", 'danger');
+    return;
+  }
+
+  if(!ipRegex.test(ip)){
+    showResult(`ERROR: Invalid IP format\nInput: ${ip}\nExpected: xxx.xxx`, 'danger');
+    return;
+  }
+
+  blocked++;
+  activeThreats = Math.max(0, activeThreats - 2);
+  updateStats();
+
+  const result = `IP BLOCKED SUCCESSFULLY
+IP Address: ${ip}
+Rule ID: FW-2026-${Math.floor(Math.random()*9999)}
+Timestamp: ${new Date().toLocaleString()}
+Status: Active in firewall rules`;
+
+  showResult(result, 'success');
+  addLog(`Manually blocked IP ${ip}`, 'success');
+  ipInput.value = '';
+}
+
+function runScan(){
+  const found = Math.floor(Math.random()*8) + 1;
+  activeThreats += found;
+  updateStats();
+
+  const result = `SCAN COMPLETE
+Hosts scanned: 247
+Vulnerabilities found: ${found}
+Risk level: ${found > 5? 'HIGH' : 'MEDIUM'}
+Action: Flagged for remediation`;
+
+  showResult(result, found > 5? 'danger' : 'warn');
+  addLog(`Network scan completed. ${found} threats detected`, 'warn');
+  attackRandomNode();
+}
+
+function mitigateDDoS(){
+  const mitigated = Math.floor(Math.random()*50000) + 10000;
+  activeThreats = Math.max(0, activeThreats - 5);
+  updateStats();
+
+  const result = `DDoS MITIGATION ACTIVE
+Attack size: ${mitigated.toLocaleString()} packets/sec
+Method: Rate limiting + Blackhole routing
+Traffic cleaned: 99.8%
+Status: STABLE`;
+
+  showResult(result, 'success');
+  addLog(`DDoS attack mitigated. ${mitigated.toLocaleString()} pps dropped`, 'success');
+}
+
+function runDiagnostics(){
+  const health = Math.floor(Math.random()*15) + 85;
+  const result = `SYSTEM DIAGNOSTICS
+Firewall status: OPERATIONAL
+IDS/IPS status: ACTIVE
+System health: ${health}%
+Last update: ${new Date().toLocaleTimeString()}
+All core services running`;
+
+  showResult(result, health > 95? 'success' : 'warn');
+  addLog(`System diagnostics completed. Health: ${health}%`, 'info');
+}
+
+function showResult(text, type){
+  resultBox.className = `result-box ${type}`;
+  resultBox.textContent = text;
+}
+
+function addLog(msg, type){
+  const entry = document.createElement('div');
+  entry.className = `log-entry ${type}`;
+  entry.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  log.prepend(entry);
+  while(log.children.length > 10) log.removeChild(log.lastChild);
+}
+
+function updateStats(){
+  document.getElementById('blocked').textContent = blocked;
+  document.getElementById('active').textContent = activeThreats;
+  document.getElementById('threatFill').style.width = Math.min(100, activeThreats*3) + '%';
+}
+
+function attackRandomNode(){
+  const node = nodes[Math.floor(Math.random()*nodes.length)];
+  node.classList.add('attacked');
+  setTimeout(()=>node.classList.remove('attacked'), 1500);
+}
+
+// Auto events
+setInterval(()=>{
+  if(Math.random() > 0.75){
+    activeThreats++;
+    updateStats();
+    addLog("Suspicious activity detected", 'warn');
+    attackRandomNode();
+  }
+}, 4000);
+
+addLog("Defense system initialized", 'success');
+updateStats();
+</script>
+</body>
+</html>
